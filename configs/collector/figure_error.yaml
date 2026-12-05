@@ -1,0 +1,6 @@
+# Default collector with 50 nm of astigmatism-like figure error (normal displacement).
+source: {total_power: "100 W", center: "13.5 nm", fwhm: "0.6 nm", range: ["12.5 nm", "14.5 nm"], n: 41}
+geometry: {L: "1.0 m", vertex: "0.2 m", beta_in: "8 deg", beta_out: "75 deg"}
+coating: {preset: realistic, graded: true}
+figure: {astig: "50 nm", rho_max: "0.3 m"}
+sampling: {method: quadrature, n_beta: 60, n_phi: 72}

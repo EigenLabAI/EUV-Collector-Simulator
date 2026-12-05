@@ -1,0 +1,21 @@
+check,value,limit,kind,pass
+single-interface Fresnel R_s vs closed form,6.661338147750939e-16,1e-14,<=,True
+single-interface Fresnel R_p vs closed form,7.771561172376096e-16,1e-14,<=,True
+R_p at Brewster's angle,3.7926005058702465e-33,1e-28,<=,True
+"lossless stack: R + T = 1 (s, p, 4 angles)",6.661338147750939e-16,1e-13,<=,True
+quarter-wave stack R vs closed form,0.0,1e-13,<=,True
+Beer–Lambert transmission of an index-matched absorber (rel.),7.605305451973614e-05,0.0001231690314023564,<=,True
+"characteristic matrix vs Parratt recursion |Δr| (Mo/Si, s/p, 3 angles)",5.210222250573922e-15,1e-12,<=,True
+"R and T vs the independent tmm package (Mo/Si, s/p, 3 angles)",1.2656542480726785e-14,1e-12,<=,True
+Poynting closure: R + T + Σ ∫ k0² Im(n²)|E|² dz − 1,3.068678644524425e-11,1e-08,<=,True
+"optimum period vs refraction-corrected Bragg law, 0° (rel.)",0.008803442464124104,0.02,<=,True
+"optimum period vs refraction-corrected Bragg law, 20° (rel.)",0.007108059534937277,0.02,<=,True
+Névot–Croce → Debye–Waller for weak contrast (rel.),0.00021664029496846698,0.002,<=,True
+every reflected ray passes through F2 (max miss) [m],2.0099928837161873e-15,1e-12,<=,True
+hit points on the ellipsoid (implicit residual),3.3306690738754696e-16,1e-12,<=,True
+Σ cell solid angles vs 2π(cos β_in − cos β_out),1.7763568394002505e-15,1e-12,<=,True
+normal tilt ε → reflected-ray tilt 2ε (rel.),2.3607949091713348e-08,1e-05,<=,True
+power-budget closure |residual| / emitted,0.0,1e-12,<=,True
+ring-quadrature observed order (delivered power),9.365988194814474,1.5,>=,True
+Monte Carlo agrees with quadrature (z-score),0.5071521211663551,3.0,<=,True
+uniform figure tilt: IF centroid shift vs small-slope estimate 2ε·path (rel.),0.09362903425925878,0.25,<=,True

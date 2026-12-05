@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "EUV Collector Simulator: Mo/Si multilayer optics, graded-coating ellipsoidal collector ray tracing and power budget at 13.5 nm"
+type: software
+authors:
+  - name: "CommonCapital"
+version: 0.1.0
+date-released: 2026-12-06
+license: MIT
+repository-code: "https://github.com/CommonCapital/EUV-Collector-Simulator"
+url: "https://github.com/CommonCapital/EUV-Collector-Simulator"
+keywords:
+  - extreme ultraviolet
+  - EUV lithography
+  - multilayer mirror
+  - Mo/Si
+  - thin-film optics
+  - Parratt recursion
+  - ray tracing
+  - collector optics
+abstract: >-
+  A tested Python library and interactive Streamlit app for the first optic of an
+  EUV scanner. Optical constants come from the Henke/CXRO atomic scattering
+  factors. Multilayer reflectance is computed with two independent solvers
+  (characteristic matrices and the Parratt recursion with Névot–Croce roughness),
+  cross-checked against the tmm package and closed by a field-integral absorption
+  balance. An ellipsoidal near-normal-incidence collector is traced ray by ray
+  with exact surface hits; its coating can be laterally graded to follow the local
+  incidence angle. A power budget splits the emitted power into forward, central
+  hole, beyond-rim, coating loss and delivered-to-IF parts and closes to machine
+  precision. Figure errors propagate to the intermediate-focus spot and wavefront.
+  Twenty validation checks compare the implementation with closed forms, an
+  independent code and convergence tests.

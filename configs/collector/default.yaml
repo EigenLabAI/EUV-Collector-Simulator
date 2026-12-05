@@ -1,0 +1,7 @@
+# Reference collector: realistic Mo/Si (MoSi2 interlayers, 0.3 nm roughness, Ru cap),
+# laterally graded, ellipsoid with F1-F2 = 1.0 m and the vertex 0.2 m behind the plasma.
+# Illustrative educational values; not a vendor design.
+source: {total_power: "100 W", center: "13.5 nm", fwhm: "0.6 nm", range: ["12.5 nm", "14.5 nm"], n: 81}
+geometry: {L: "1.0 m", vertex: "0.2 m", beta_in: "8 deg", beta_out: "75 deg"}
+coating: {preset: realistic, graded: true}
+sampling: {method: quadrature, n_beta: 60, n_phi: 72}

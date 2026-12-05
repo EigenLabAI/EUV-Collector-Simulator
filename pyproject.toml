@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "euv-collector"
+version = "0.1.0"
+description = "Standalone EUV collector simulator — Mo/Si multilayer optics from Henke data, graded-coating ellipsoidal collector ray trace, power budget to the intermediate focus"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "CommonCapital" }]
+requires-python = ">=3.11"
+keywords = ["euv", "lithography", "multilayer", "mo-si", "thin-film", "ray-tracing",
+            "collector", "x-ray-optics", "semiconductor", "simulation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+# periodictable ships the Henke / CXRO atomic scattering factors used for EUV optical constants.
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "h5py>=3.9",
+    "pyyaml>=6",
+    "pint>=0.23",
+    "pandas>=2",
+    "periodictable>=1.7",
+]
+
+[project.urls]
+Homepage = "https://github.com/CommonCapital/EUV-Collector-Simulator"
+Repository = "https://github.com/CommonCapital/EUV-Collector-Simulator.git"
+Issues = "https://github.com/CommonCapital/EUV-Collector-Simulator/issues"
+Changelog = "https://github.com/CommonCapital/EUV-Collector-Simulator/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/CommonCapital/EUV-Collector-Simulator#readme"
+
+[project.optional-dependencies]
+# tmm (an independent thin-film solver) is used only by the validation suite.
+validation = ["tmm>=0.1.8"]
+app = ["streamlit>=1.40"]
+dev = ["pytest>=8", "ruff>=0.6", "jupyter", "nbconvert", "ipykernel", "streamlit>=1.40",
+       "pytest-playwright>=0.5", "tmm>=0.1.8"]
+
+[project.scripts]
+euv-collector = "euv_collector.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "e2e: browser end-to-end tests of the Streamlit front end (need Playwright + a browser)",
+]
+addopts = "-m 'not e2e'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+ignore = ["E731", "E741"]

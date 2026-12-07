@@ -171,6 +171,33 @@ def trapezoid_weights(x: np.ndarray) -> np.ndarray:
     return w
 
 
+def band_weights(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
+    """Weights ``w`` with ``sum(f * w)`` equal to the integral over ``[lo, hi]`` of the
+    piecewise-linear interpolant of ``f`` on the nodes ``x``.
+
+    Summing the full trapezoid weights of the nodes inside the band is not that
+    integral: an edge node also carries the half interval outside the band, which on a
+    grid that is coarse next to the band overstates the band by several per cent. Here
+    every interval contributes only the part of it that lies in the band, so the result
+    does not depend on where the nodes fall. A single node (a line source) counts in
+    full when it lies in the band."""
+    x = np.asarray(x, float)
+    if x.size == 1:
+        return np.array([1.0 if lo <= x[0] <= hi else 0.0])
+    w = np.zeros(x.size)
+    a, b = x[:-1], x[1:]
+    left, right = np.maximum(a, lo), np.minimum(b, hi)
+    ok = right > left
+    h = (b - a)[ok]
+    l, r, a = left[ok], right[ok], a[ok]
+    # integrals of the two hat functions of each interval over [l, r]
+    up = ((r - a) ** 2 - (l - a) ** 2) / (2 * h)
+    idx = np.flatnonzero(ok)
+    np.add.at(w, idx + 1, up)
+    np.add.at(w, idx, (r - l) - up)
+    return w
+
+
 @dataclass
 class CollectorDesign:
     ellipsoid: Ellipsoid = field(default_factory=lambda: Ellipsoid(1.0, 0.2))
@@ -228,7 +255,8 @@ def trace(
     wl = np.asarray(source.wavelength)
     wts = trapezoid_weights(wl)  # sum(P * wts) == ∫ P dλ exactly
     P_nodes = source.power * wts  # W per node, emitted into 4 pi
-    inband = (wl >= INBAND[0]) & (wl <= INBAND[1])
+    # share of each node's power that lies in the 2 % band (exact for the interpolant)
+    inband = band_weights(wl, *INBAND) / np.where(wts > 0, wts, 1.0)
 
     if sampling == "quadrature":
         u, dO, beta, phi = ring_quadrature(design.beta_in, design.beta_out, n_beta, n_phi)
@@ -289,9 +317,9 @@ def trace(
         - budget["beyond_rim"]
         - budget["incident_on_mirror"]
     )
-    inb_total = float(P_nodes[inband].sum())
-    inb_del = float(P_out[:, inband].sum())
-    inb_inc = float(P_in[:, inband].sum())
+    inb_total = float((P_nodes * inband).sum())
+    inb_del = float((P_out * inband).sum())
+    inb_inc = float((P_in * inband).sum())
     efficiency = {
         "geometric_4pi": incident / total,
         "geometric_2pi": incident / total * 2,
@@ -320,7 +348,7 @@ def trace(
         "phi": phi,
         "theta_i": th_i,
         "period": period,
-        "R_inband": (P_out[:, inband].sum(1) / np.maximum(P_in[:, inband].sum(1), 1e-300)),
+        "R_inband": ((P_out * inband).sum(1) / np.maximum((P_in * inband).sum(1), 1e-300)),
         "if_angle": np.arccos(np.clip(d[:, 2], -1, 1)),
         "miss": miss,
         "weight": w,
@@ -344,9 +372,11 @@ def if_spot(res: CollectorResult) -> dict:
 
 def if_angular_profile(res: CollectorResult, bins: int = 60) -> tuple[np.ndarray, np.ndarray]:
     """In-band power per unit solid angle versus cone angle at the IF [W/sr]."""
-    inb = (res.pupil.wavelength >= INBAND[0]) & (res.pupil.wavelength <= INBAND[1])
+    wl = np.asarray(res.pupil.wavelength)
+    wts = trapezoid_weights(wl)
+    inb = band_weights(wl, *INBAND) / np.where(wts > 0, wts, 1.0)
     a = res.rays["if_angle"]
-    pw = res.pupil.power[:, inb].sum(1)
+    pw = (res.pupil.power * inb).sum(1)
     edges = np.linspace(0, a.max() * 1.05, bins + 1)
     h, _ = np.histogram(a, edges, weights=pw)
     dOm = 2 * np.pi * (np.cos(edges[:-1]) - np.cos(edges[1:]))

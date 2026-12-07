@@ -131,10 +131,10 @@
    "geometric_4pi": 0.36572451181952476,
    "geometric_2pi": 0.7314490236390495,
    "mean_reflectance": 0.10419205680119205,
-   "inband_mean_reflectance": 0.09908225418339678,
-   "inband_delivered_W": 1.4884071887236208,
-   "inband_emitted_W": 41.07445517709128,
-   "inband_ce_2pi": 0.07247361808240171,
+   "inband_mean_reflectance": 0.09907934057838483,
+   "inband_delivered_W": 1.4621720787658425,
+   "inband_emitted_W": 40.351651131462006,
+   "inband_ce_2pi": 0.07247148692886043,
    "budget_emitted": 100.00000000000001,
    "budget_escaped_forward": 50.00000000000001,
    "budget_central_hole": 0.48659656292148423,
@@ -148,10 +148,10 @@
    "geometric_4pi": 0.36572451181952476,
    "geometric_2pi": 0.7314490236390495,
    "mean_reflectance": 0.4533082981094385,
-   "inband_mean_reflectance": 0.6279494345698141,
-   "inband_delivered_W": 9.433015632028916,
-   "inband_emitted_W": 41.07445517709128,
-   "inband_ce_2pi": 0.4593130008107838,
+   "inband_mean_reflectance": 0.6281542900300333,
+   "inband_delivered_W": 9.270042156894101,
+   "inband_emitted_W": 40.351651131462006,
+   "inband_ce_2pi": 0.45946284213714816,
    "budget_emitted": 100.00000000000001,
    "budget_escaped_forward": 50.00000000000001,
    "budget_central_hole": 0.48659656292148423,
@@ -187,40 +187,40 @@
   {
    "beta_out_deg": 45,
    "geometric_2pi": 0.28316128755502273,
-   "inband_mean_R": 0.6680505668506731,
-   "inband_ce_2pi": 0.18916605866129943,
+   "inband_mean_R": 0.668233515936139,
+   "inband_ce_2pi": 0.18921786275989694,
    "if_na": 0.13741627342607768,
    "outer_diameter_m": 0.3221585711744655
   },
   {
    "beta_out_deg": 55,
    "geometric_2pi": 0.41669163239052426,
-   "inband_mean_R": 0.6580440805744405,
-   "inband_ce_2pi": 0.27420146211948526,
+   "inband_mean_R": 0.6582317892823101,
+   "inband_ce_2pi": 0.2742796787673813,
    "if_na": 0.17222591931733952,
    "outer_diameter_m": 0.39845731233566223
   },
   {
    "beta_out_deg": 65,
    "geometric_2pi": 0.5676498070008708,
-   "inband_mean_R": 0.6448497022316125,
-   "inband_ce_2pi": 0.36604880901634385,
+   "inband_mean_R": 0.645044712790706,
+   "inband_ce_2pi": 0.3661595067225763,
    "if_na": 0.20998936547745334,
    "outer_diameter_m": 0.47736571821914786
   },
   {
    "beta_out_deg": 75,
    "geometric_2pi": 0.7314490236390496,
-   "inband_mean_R": 0.6279459937200547,
-   "inband_ce_2pi": 0.4593104840045867,
+   "inband_mean_R": 0.6281508887932913,
+   "inband_ce_2pi": 0.4594603543058541,
    "if_na": 0.2516596935278485,
    "outer_diameter_m": 0.5590053936113301
   },
   {
    "beta_out_deg": 82,
    "geometric_2pi": 0.8510949677815047,
-   "inband_mean_R": 0.6137350877686861,
-   "inband_ce_2pi": 0.522346844750869,
+   "inband_mean_R": 0.6139475117584576,
+   "inband_ce_2pi": 0.5225276377395994,
    "if_na": 0.2838050252625534,
    "outer_diameter_m": 0.6176416060019052
   }
@@ -230,41 +230,41 @@
    "astig_nm": 0.0,
    "if_rms_spot_um": 1.7549575471446183e-10,
    "wavefront_rms_nm": 0.0,
-   "inband_delivered_W": 9.433035428022732
+   "inband_delivered_W": 9.270061508459406
   },
   {
    "astig_nm": 10.0,
    "if_rms_spot_um": 0.08298246978317582,
    "wavefront_rms_nm": 5.81463476806399,
-   "inband_delivered_W": 9.433035428640165
+   "inband_delivered_W": 9.270061509057342
   },
   {
    "astig_nm": 29.999999999999996,
    "if_rms_spot_um": 0.2489474093330279,
    "wavefront_rms_nm": 17.443904304536275,
-   "inband_delivered_W": 9.433035429874348
+   "inband_delivered_W": 9.270061510252551
   },
   {
    "astig_nm": 100.0,
    "if_rms_spot_um": 0.8298246978296373,
    "wavefront_rms_nm": 58.14634768579766,
-   "inband_delivered_W": 9.433035434193528
+   "inband_delivered_W": 9.270061514435334
   },
   {
    "astig_nm": 300.0,
    "if_rms_spot_um": 2.4894740939870696,
    "wavefront_rms_nm": 174.43904309167687,
-   "inband_delivered_W": 9.433035446525377
+   "inband_delivered_W": 9.27006152637769
   },
   {
    "astig_nm": 1000.0,
    "if_rms_spot_um": 8.29824698560161,
    "wavefront_rms_nm": 581.4634773671762,
-   "inband_delivered_W": 9.433035489600044
+   "inband_delivered_W": 9.270061568091272
   }
  ],
  "validation": {
-  "passed": 20,
-  "total": 20
+  "passed": 25,
+  "total": 25
  }
 }

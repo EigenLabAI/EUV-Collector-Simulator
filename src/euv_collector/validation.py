@@ -10,7 +10,17 @@ import numpy as np
 
 from euv_collector.common.numerics import check, observed_order
 
-from .collector import Coating, CollectorDesign, FigureError, gaussian_source, trace
+from .collector import (
+    INBAND,
+    Coating,
+    CollectorDesign,
+    FigureError,
+    band_weights,
+    gaussian_source,
+    trace,
+    trapezoid_weights,
+)
+from .common.contracts import Meta, SpectralSource
 from .geometry import Ellipsoid, reflect, ring_quadrature
 from .materials import VACUUM, constant
 from .multilayer import (
@@ -230,6 +240,76 @@ def _budget_and_sampling():
     return out
 
 
+def _band():
+    """The 2 % band integral must not depend on where the spectral nodes fall."""
+    from scipy.special import erf
+
+    rng = np.random.default_rng(0)
+    x = np.sort(np.concatenate([[12.5e-9, 14.5e-9], rng.uniform(12.5e-9, 14.5e-9, 23)]))
+    f = 3.0 + 2.0e9 * (x - 13e-9)  # linear: the interpolant is the function itself
+    exact = 3.0 * (INBAND[1] - INBAND[0]) + 1.0e9 * (
+        (INBAND[1] - 13e-9) ** 2 - (INBAND[0] - 13e-9) ** 2
+    )
+    out = [
+        check(
+            "band weights integrate a linear spectrum exactly on a random grid (rel.)",
+            abs(np.sum(f * band_weights(x, *INBAND)) / exact - 1),
+            1e-13,
+        ),
+        check(
+            "band weights over the whole grid equal the trapezoid weights",
+            np.abs(band_weights(x, x[0], x[-1]) - trapezoid_weights(x)).max() / np.ptp(x),
+            1e-15,
+        ),
+    ]
+    src = gaussian_source()
+    sig = 0.6e-9 / (2 * np.sqrt(2 * np.log(2)))
+    frac = erf(0.01 * WL / (sig * np.sqrt(2))) / erf(1e-9 / (sig * np.sqrt(2)))
+    des = CollectorDesign(coating=Coating(graded=True, n_table=10))
+    got = trace(des, src, 8, 8).efficiency["inband_emitted_W"]
+    out.append(
+        check(
+            "in-band power of the Gaussian source vs the error function (rel.)",
+            abs(got / (100 * frac) - 1),
+            2e-3,
+        )
+    )
+    # a grid that is fine inside the band and coarse outside, with no node at the edges
+    wl = np.unique(
+        np.concatenate([np.linspace(12.5e-9, 14.5e-9, 9), np.linspace(13.38e-9, 13.62e-9, 41)])
+    )
+    g = np.exp(-4 * np.log(2) * (wl - WL) ** 2 / 0.6e-9**2)
+    coarse = SpectralSource(
+        wl, g, src.angular, Meta("source", fidelity="analytic", producer="prescribed")
+    )
+    wl2 = np.unique(np.concatenate([wl, INBAND]))
+    edges = SpectralSource(
+        wl2,
+        np.interp(wl2, wl, g),
+        src.angular,
+        Meta("source", fidelity="analytic", producer="prescribed"),
+    )
+    a = trace(des, coarse, 8, 8).efficiency
+    b = trace(des, edges, 8, 8).efficiency
+    out.append(
+        check(
+            "in-band power does not change when nodes are added at the band edges (rel.)",
+            abs(a["inband_emitted_W"] / b["inband_emitted_W"] - 1),
+            1e-12,
+        )
+    )
+    old = float((g * trapezoid_weights(wl))[(wl >= INBAND[0]) & (wl <= INBAND[1])].sum())
+    out.append(
+        check(
+            "summing whole node weights instead would overstate this band by (rel.)",
+            old / a["inband_emitted_W"] - 1,
+            0.02,
+            ">=",
+        )
+    )
+    return out
+
+
 def run_validation() -> list[dict]:
     rows = []
     for f in (
@@ -242,6 +322,7 @@ def run_validation() -> list[dict]:
         _roughness,
         _geometry,
         _budget_and_sampling,
+        _band,
     ):
         rows += f()
     return rows

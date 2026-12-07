@@ -4,7 +4,7 @@ title: "EUV Collector Simulator: Mo/Si multilayer optics, graded-coating ellipso
 type: software
 authors:
   - name: "CommonCapital"
-version: 0.1.0
+version: 0.1.1
 date-released: 2026-12-06
 license: MIT
 repository-code: "https://github.com/CommonCapital/EUV-Collector-Simulator"

@@ -209,3 +209,19 @@ def test_cli(capsys):
     with pytest.raises(SystemExit) as e:
         collector_main(["nope"])
     assert e.value.code == 2
+
+
+def test_band_integral_is_independent_of_the_grid():
+    """The 2 % band is integrated over the band, not summed over whole node weights."""
+    from euv_collector.collector import INBAND, band_weights, trapezoid_weights
+
+    x = np.array([12.5e-9, 13.0e-9, 13.4e-9, 13.5e-9, 13.9e-9, 14.5e-9])
+    w = band_weights(x, *INBAND)
+    assert w.sum() == pytest.approx(INBAND[1] - INBAND[0], rel=1e-12)  # f = 1
+    assert w[0] == 0 and w[-1] == 0
+    assert np.allclose(band_weights(x, x[0], x[-1]), trapezoid_weights(x), rtol=0, atol=1e-24)
+    assert band_weights(np.array([13.5e-9]), *INBAND)[0] == 1.0
+    assert band_weights(np.array([12.0e-9]), *INBAND)[0] == 0.0
+    src = gaussian_source()
+    eff = trace(CollectorDesign(), src, 8, 8).efficiency
+    assert eff["inband_emitted_W"] == pytest.approx(40.38, abs=0.1)  # erf value, not 41.07

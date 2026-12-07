@@ -48,10 +48,10 @@ All numbers are at 13.5 nm and come from `make studies` (about 20 s on an Apple 
 | Realistic stack (MoSi₂ interlayers, 0.3 nm roughness, 2 nm Ru cap) | **R = 70.16 %**, FWHM 0.565 nm |
 | Optimal Mo fraction Γ (ideal stack) | 0.409, R = 73.00 % |
 | Collector: L = 1.0 m, vertex 0.2 m, β from 8° to 75° | Ø 0.559 m, 4.60 sr (73.1 % of 2π), IF NA 0.252 |
-| In-band collection efficiency CE₂π, **graded** coating | **45.9 %**, 9.43 W at the IF per 100 W emitted |
-| In-band collection efficiency CE₂π, **uniform** coating | **7.3 %**, 1.49 W at the IF |
+| In-band collection efficiency CE₂π, **graded** coating | **45.9 %**, 9.27 W at the IF per 100 W emitted |
+| In-band collection efficiency CE₂π, **uniform** coating | **7.2 %**, 1.46 W at the IF |
 | Power-budget closure | 0 W residual (to double precision) |
-| Validation suite | **20 / 20** checks pass |
+| Validation suite | **25 / 25** checks pass |
 
 Grading the multilayer period to follow the local angle of incidence is worth a factor
 of **6.3** in delivered in-band power for this geometry.
@@ -64,7 +64,7 @@ cd EUV-Collector-Simulator
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-euv-collector validate                       # 20 checks against closed forms and tmm
+euv-collector validate                       # 25 checks against closed forms and tmm
 euv-collector reflectivity --preset realistic
 euv-collector run --config configs/collector/default.yaml --out runs/collector_default
 streamlit run app/streamlit_app.py           # interactive front end
@@ -237,7 +237,12 @@ P_{\mathrm{emit}} = P_{\mathrm{forward}} + P_{\mathrm{hole}} + P_{\mathrm{rim}} 
 
 with the analytic parts (forward hemisphere, central hole, beyond rim) from
 `scipy.integrate.quad`. The **in-band** collection efficiency uses the 2 % band
-around 13.5 nm:
+around 13.5 nm. The band is integrated over the band itself: every interval of the
+spectral grid contributes only the part of it that lies inside, so the result does
+not depend on where the nodes fall (`collector.band_weights`). Version 0.1.0 summed
+the whole trapezoid weights of the nodes inside the band, which also counted the half
+interval outside each edge node; that overstated the in-band power by 1.8 % on the
+default grid and by more on grids that are coarse next to the band.
 
 ```math
 \mathrm{CE}_{2\pi} = \frac{P_{\mathrm{IF}}^{\mathrm{in\text{-}band}}}{P_{2\pi}^{\mathrm{in\text{-}band}}}
@@ -327,9 +332,9 @@ collector. A graded period follows the angle:
 | Beyond the rim | 12.94 W | 12.94 W |
 | Absorbed or transmitted by the coating | 19.99 W | 32.76 W |
 | Delivered to the IF (all wavelengths) | 16.58 W | 3.81 W |
-| **In-band delivered** (of 41.07 W emitted in band) | **9.43 W** | **1.49 W** |
+| **In-band delivered** (of 40.35 W emitted in band) | **9.27 W** | **1.46 W** |
 | In-band mean reflectance | 62.8 % | 9.9 % |
-| **In-band CE₂π** | **45.9 %** | **7.3 %** |
+| **In-band CE₂π** | **45.9 %** | **7.2 %** |
 | Closure residual | 0 | 0 |
 
 <p align="center"><img src="docs/images/collector_if_profile.png" width="65%" alt="In-band radiance against cone angle at the IF"></p>
@@ -345,7 +350,7 @@ The IF sees a hollow cone: nothing below 1.3° (the central hole) and a long tai
 | 55° | 41.7 % | 65.8 % | 27.4 % | 0.172 | 0.398 |
 | 65° | 56.8 % | 64.5 % | 36.6 % | 0.210 | 0.477 |
 | 75° | 73.1 % | 62.8 % | 45.9 % | 0.252 | 0.559 |
-| 82° | 85.1 % | 61.4 % | 52.2 % | 0.284 | 0.618 |
+| 82° | 85.1 % | 61.4 % | 52.3 % | 0.284 | 0.618 |
 
 A larger rim collects more light at slightly lower mean reflectance (steeper
 incidence) and delivers a wider IF cone, which the illuminator downstream has to
@@ -357,10 +362,10 @@ accept.
 
 | Astigmatism amplitude | IF rms spot | Wavefront rms | In-band at IF |
 |---|---|---|---|
-| 0 nm | 0.000 µm | 0.0 nm | 9.433 W |
-| 10 nm | 0.083 µm | 5.8 nm | 9.433 W |
-| 100 nm | 0.830 µm | 58.1 nm | 9.433 W |
-| 1000 nm | 8.30 µm | 581 nm | 9.433 W |
+| 0 nm | 0.000 µm | 0.0 nm | 9.270 W |
+| 10 nm | 0.083 µm | 5.8 nm | 9.270 W |
+| 100 nm | 0.830 µm | 58.1 nm | 9.270 W |
+| 1000 nm | 8.30 µm | 581 nm | 9.270 W |
 
 Both the spot and the wavefront scale linearly with the error amplitude, and the
 delivered power does not change (the coating sees the same angles to first order).
@@ -369,7 +374,7 @@ throughput.
 
 ## Validation
 
-`euv-collector validate` runs 20 checks against closed forms, an independent code and
+`euv-collector validate` runs 25 checks against closed forms, an independent code and
 convergence tests. All pass.
 
 | Check | Result | Limit |
@@ -392,6 +397,11 @@ convergence tests. All pass.
 | Ring-quadrature observed order | 9.4 | ≥ 1.5 |
 | Monte Carlo vs quadrature (z-score) | 0.51 | ≤ 3 |
 | Uniform tilt: IF centroid shift vs small-slope estimate (rel.) | 9.4 % | 25 % |
+| Band weights integrate a linear spectrum exactly on a random grid (rel.) | 0 | 10⁻¹³ |
+| Band weights over the whole grid equal the trapezoid weights | 3.2 × 10⁻¹⁸ | 10⁻¹⁵ |
+| In-band power of the Gaussian source vs the error function (rel.) | 7.2 × 10⁻⁴ | 2 × 10⁻³ |
+| In-band power unchanged when nodes are added at the band edges (rel.) | 2.2 × 10⁻¹⁶ | 10⁻¹² |
+| Summing whole node weights would overstate that band by (rel.) | 35 % | ≥ 2 % |
 
 The last check is deliberately loose: the small-slope estimate ignores the change in
 path length across the mirror, and the measured 9 % gap is that approximation's
